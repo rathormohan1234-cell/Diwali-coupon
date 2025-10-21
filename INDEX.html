@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khipal Photography Scratch Offer</title>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #ffcc70, #ff7b00, #d94e00);
+      font-family: "Poppins", sans-serif;
+      text-align: center;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin-top: 20px;
+      font-size: 2rem;
+      text-shadow: 0 0 10px #fff;
+    }
+
+    #scratchCard {
+      margin: 30px auto;
+      position: relative;
+      width: 320px;
+      height: 180px;
+      background: #ccc;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+      overflow: hidden;
+    }
+
+    #prize {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ffcf33, #ff9933);
+      color: #fff;
+      font-size: 1.6rem;
+      font-weight: bold;
+      line-height: 180px;
+      border-radius: 20px;
+      text-shadow: 1px 1px 6px #b34b00;
+    }
+
+    #scratch {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      background: silver;
+      cursor: grabbing;
+    }
+
+    footer {
+      margin-top: 30px;
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    /* Fireworks Animation */
+    .firework {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+      animation: explode 1s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes explode {
+      0% {
+        transform: scale(0);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(12);
+        opacity: 0;
+      }
+    }
+
+    .logo {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      color: #fff;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎇 Khipal Photography Diwali Scratch & Win 🎆</h1>
+
+  <div id="scratchCard">
+    <div id="prize">🎁 Scratch to reveal your surprise 🎁</div>
+    <canvas id="scratch"></canvas>
+  </div>
+
+  <div class="logo">📸 KP - Khipal Photography</div>
+  <footer>✨ Scratch once to reveal your Diwali Gift! ✨</footer>
+
+  <script>
+    // Random offers list
+    const offers = [
+      "🎉 Free Candid Photography 🎉",
+      "🎥 Free Cinematic Photography 🎥",
+      "🚁 Free 1 Day Drone Shoot 🚁",
+      "📖 Free 10 Sheet Family Album 📖",
+      "🖼️ Free 01 Couple Poster 🖼️",
+      "💰 ₹5000 Cash Back 💰"
+    ];
+
+    const randomOffer = offers[Math.floor(Math.random() * offers.length)];
+    document.getElementById("prize").textContent = randomOffer;
+
+    const canvas = document.getElementById("scratch");
+    const ctx = canvas.getContext("2d");
+    const card = document.getElementById("scratchCard");
+    let scratched = false;
+    canvas.width = card.offsetWidth;
+    canvas.height = card.offsetHeight;
+
+    // Fill scratch layer
+    ctx.fillStyle = "gray";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    let isDrawing = false;
+
+    canvas.addEventListener("mousedown", (e) => {
+      if (scratched) return;
+      isDrawing = true;
+    });
+    canvas.addEventListener("mouseup", () => (isDrawing = false));
+    canvas.addEventListener("mouseleave", () => (isDrawing = false));
+
+    canvas.addEventListener("mousemove", (e) => {
+      if (!isDrawing || scratched) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(x, y, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Calculate how much area scratched
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let clearPixels = 0;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] === 0) clearPixels++;
+      }
+      const clearedPercent = (clearPixels / (canvas.width * canvas.height)) * 100;
+
+      // When 50% scratched, reveal and remove
+      if (clearedPercent > 50) {
+        scratched = true;
+        canvas.remove();
+        showFireworks();
+        setTimeout(() => alert(`🎉 Congratulations! You won: ${randomOffer}`), 600);
+      }
+    });
+
+    // Fireworks function
+    function showFireworks() {
+      const fireworksInterval = setInterval(() => {
+        for (let i = 0; i < 20; i++) {
+          const firework = document.createElement("div");
+          firework.classList.add("firework");
+          firework.style.left = `${Math.random() * window.innerWidth}px`;
+          firework.style.top = `${Math.random() * window.innerHeight}px`;
+          firework.style.background = `hsl(${Math.random() * 360}, 100%, 60%)`;
+          document.body.appendChild(firework);
+          setTimeout(() => firework.remove(), 1000);
+        }
+      }, 300);
+
+      setTimeout(() => clearInterval(fireworksInterval), 4000);
+    }
+  </script>
+</body>
+</html>
